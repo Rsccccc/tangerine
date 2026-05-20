@@ -44,6 +44,8 @@ export default function CartScreen() {
   const [promoError, setPromoError] = useState('');
   const [success, setSuccess] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState('');
+  const [showPaymentDropdown, setShowPaymentDropdown] = useState(false);
 
   const VALID_CODES: Record<string, number> = {
     ilovetangerine: 30,
@@ -72,6 +74,10 @@ export default function CartScreen() {
         { text: 'Sign In', onPress: () => router.push('/login') },
         { text: 'Cancel' },
       ]);
+      return;
+    }
+    if (!paymentMethod) {
+      Alert.alert('Payment Method Required', 'Please select a payment method.');
       return;
     }
     if (!address.trim()) {
@@ -147,6 +153,58 @@ export default function CartScreen() {
       )}
       {promoError.length > 0 && (
         <Text style={S.promoErrorTxt}>{promoError}</Text>
+      )}
+
+      <View style={S.summaryDivider} />
+
+      {/* Payment Method */}
+      <Text style={S.fieldLabel}>Payment Method *</Text>
+      <Pressable 
+        style={S.dropdownButton} 
+        onPress={() => setShowPaymentDropdown(!showPaymentDropdown)}
+      >
+        <Text style={[S.dropdownText, !paymentMethod && { color: C.muted }]}>
+          {paymentMethod || 'Select payment method'}
+        </Text>
+        <Text style={S.dropdownArrow}>{showPaymentDropdown ? '▲' : '▼'}</Text>
+      </Pressable>
+      
+      {showPaymentDropdown && (
+        <ScrollView style={S.dropdownList} nestedScrollEnabled>
+          {[
+            { label: 'GCash', value: 'GCash' },
+            { label: 'Maya', value: 'Maya' },
+            { label: 'ShopeePay', value: 'ShopeePay' },
+            { label: 'Cash on Delivery (COD)', value: 'COD' },
+            { label: 'InstaPay', value: 'InstaPay' },
+            { label: 'PESONet', value: 'PESONet' },
+            { label: 'Credit/Debit Card', value: 'Card' },
+            { label: 'BillEase (BNPL)', value: 'BillEase' },
+            { label: 'Home Credit (BNPL)', value: 'HomeCredit' },
+          ].map((option) => (
+            <Pressable
+              key={option.value}
+              style={[
+                S.dropdownItem,
+                paymentMethod === option.value && S.dropdownItemSelected
+              ]}
+              onPress={() => {
+                setPaymentMethod(option.value);
+                setShowPaymentDropdown(false);
+              }}
+            >
+              <Text style={[
+                S.dropdownItemText,
+                paymentMethod === option.value && S.dropdownItemTextSelected
+              ]}>
+                {option.label}
+              </Text>
+              {paymentMethod === option.value && (
+                <Text style={S.checkmark}>✓</Text>
+              )}
+            </Pressable>
+          ))}
+        </ScrollView>
       )}
 
       <View style={S.summaryDivider} />
@@ -431,4 +489,63 @@ const S = StyleSheet.create({
   },
   checkoutTxt: { color: C.white, fontWeight: '900', fontSize: 14, letterSpacing: 1.5 },
   helpTxt: { fontSize: 11, color: C.muted, textAlign: 'center', marginTop: 4 },
+
+  // Payment dropdown
+  dropdownButton: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: C.border,
+    borderRadius: 4,
+    backgroundColor: C.inputBg,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    marginBottom: 4,
+  },
+  dropdownText: {
+    fontSize: 13,
+    color: C.text,
+    fontWeight: '600',
+  },
+  dropdownArrow: {
+    fontSize: 10,
+    color: C.muted,
+    fontWeight: '700',
+  },
+  dropdownList: {
+    borderWidth: 1.5,
+    borderColor: C.border,
+    borderRadius: 4,
+    backgroundColor: C.white,
+    marginTop: -4,
+    marginBottom: 4,
+    maxHeight: 200,
+  },
+  dropdownItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: C.border,
+  },
+  dropdownItemSelected: {
+    backgroundColor: '#fff8e1',
+  },
+  dropdownItemText: {
+    fontSize: 13,
+    color: C.text,
+    fontWeight: '600',
+  },
+  dropdownItemTextSelected: {
+    color: C.deep,
+    fontWeight: '800',
+  },
+  checkmark: {
+    fontSize: 14,
+    color: C.deep,
+    fontWeight: '900',
+  },
 });

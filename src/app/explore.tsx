@@ -315,7 +315,13 @@ export default function ExploreScreen() {
         </View>
       </View>
       <View style={S.navRight}>
-        <Pressable onPress={() => router.push('/cart')} style={S.navCartBtn}>
+        <Pressable onPress={() => {
+          if (!user) {
+            router.push('/login');
+          } else {
+            router.push('/cart');
+          }
+        }} style={S.navCartBtn}>
           <Text style={S.navCartTxt}>Cart{itemCount > 0 ? ` (${itemCount})` : ''}</Text>
         </Pressable>
         {!user ? (
@@ -331,7 +337,7 @@ export default function ExploreScreen() {
                 contentFit="cover"
               />
             ) : (
-              <Text style={S.navAvatarTxt}>{user.username || 'User'}</Text>
+              <Text style={S.navAvatarTxt}>{user.username?.[0]?.toUpperCase() || 'U'}</Text>
             )}
           </Pressable>
         )}

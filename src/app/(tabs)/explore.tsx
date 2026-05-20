@@ -310,7 +310,13 @@ export default function ExploreScreen() {
 
       {/* Right actions */}
       <View style={S.navRight}>
-        <Pressable onPress={() => router.push('/cart')} style={S.navCartBtn}>
+        <Pressable onPress={() => {
+          if (!user) {
+            router.push('/login');
+          } else {
+            router.push('/cart');
+          }
+        }} style={S.navCartBtn}>
           <Text style={S.navCartTxt}>Cart{itemCount > 0 ? ` (${itemCount})` : ''}</Text>
         </Pressable>
         {!user ? (

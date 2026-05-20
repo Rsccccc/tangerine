@@ -20,6 +20,9 @@ export interface AppUser {
   avatar_url?: string | null;
   phone?: string | null;
   address?: string | null;
+  is_restricted?: boolean;
+  restricted_until?: string | null;
+  restriction_reason?: string | null;
 }
 
 interface AuthContextType {
@@ -108,6 +111,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const u = data[0] as AppUser;
       console.log('[fn_authenticate] user object:', JSON.stringify(u));
+      
+      // Check if user is restricted
+      if (u.is_restricted) {
+        const restrictedUntil = u.restricted_until ? new Date(u.restricted_until) : null;
+        const now = new Date();
+        
+        // Check if restriction has expired
+        if (restrictedUntil && restrictedUntil > now) {
+          const dateStr = restrictedUntil.toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+          return { 
+            error: `Your account has been restricted until ${dateStr}.\n\nReason: ${u.restriction_reason || 'No reason provided'}` 
+          };
+        } else if (!restrictedUntil) {
+          // Permanent restriction
+          return { 
+            error: `Your account has been permanently restricted.\n\nReason: ${u.restriction_reason || 'No reason provided'}` 
+          };
+        }
+        // If restriction expired, continue with login (admin should unrestrict manually, but allow login)
+      }
+      
       await saveUser(u);
       return {};
     } catch (e: any) {

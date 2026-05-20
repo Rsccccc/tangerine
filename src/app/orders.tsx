@@ -1,15 +1,15 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator, FlatList, Pressable,
-  RefreshControl, StyleSheet, Text, View,
-} from 'react-native';
+import { BorderRadius, Spacing } from '@/constants/theme';
+import { useAuth } from '@/context/AuthContext';
+import { supabase } from '@/lib/supabase';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+    ActivityIndicator, FlatList, Pressable,
+    RefreshControl, StyleSheet, Text, View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/context/AuthContext';
-import { BorderRadius, Spacing } from '@/constants/theme';
 
 const C = {
   bg:     '#fffec5',
@@ -55,6 +55,7 @@ interface Order {
   status: string;
   total_amount: number;
   created_at: string;
+  shipping_address: string | null;
   order_items: OrderItem[];
 }
 
@@ -154,6 +155,22 @@ function OrderCard({ order, expanded, onToggle, onCancel }: {
             <Text style={S.metaLabel}>ORDER DATE:  </Text>
             <Text style={S.metaValue}>{formatDate(order.created_at)}</Text>
           </Text>
+          {order.shipping_address && (
+            <>
+              <Text style={S.metaRow}>
+                <Text style={S.metaLabel}>SHIP TO:  </Text>
+                <Text style={S.metaValue}>{order.shipping_address.split('\n')[0]}</Text>
+              </Text>
+              <Text style={S.metaRow}>
+                <Text style={S.metaLabel}>PHONE:  </Text>
+                <Text style={S.metaValue}>{order.shipping_address.split('\n')[1]}</Text>
+              </Text>
+              <Text style={S.metaRow}>
+                <Text style={S.metaLabel}>ADDRESS:  </Text>
+                <Text style={S.metaValue}>{order.shipping_address.split('\n')[2]}</Text>
+              </Text>
+            </>
+          )}
           <Text style={S.metaRow}>
             <Text style={S.metaLabel}>TOTAL:  </Text>
             <Text style={[S.metaValue, { color: C.deep }]}>
@@ -251,7 +268,7 @@ export default function OrdersScreen() {
 
     const { data: raw, error } = await supabase
       .from('orders')
-      .select('id, status, total_amount, created_at')
+      .select('id, status, total_amount, created_at, shipping_address')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false });
 

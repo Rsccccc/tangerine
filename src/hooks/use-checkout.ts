@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
-import { supabase } from '@/lib/supabase';
 import type { CartItem } from '@/context/CartContext';
+import { supabase } from '@/lib/supabase';
+import { useCallback, useState } from 'react';
 
 export interface CheckoutResult {
   success: boolean;
@@ -47,7 +47,12 @@ export function useCheckout() {
         // Create order
         const { data: order, error: orderErr } = await supabase
           .from('orders')
-          .insert({ user_id: userId, total_amount: total, status: 'confirmed' })
+          .insert({ 
+            user_id: userId, 
+            total_amount: total, 
+            status: 'confirmed',
+            shipping_address: shippingAddress 
+          })
           .select('id')
           .single();
 

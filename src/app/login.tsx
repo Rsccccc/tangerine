@@ -1,10 +1,10 @@
+import { Modal } from '@/components/ui/Modal';
 import { BorderRadius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import {
-    Alert,
     Image, KeyboardAvoidingView, Platform,
     Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View
 } from 'react-native';
@@ -34,17 +34,25 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [focused, setFocused] = useState<string | null>(null);
+  
+  // Error modal
+  const [errorModal, setErrorModal] = useState<{ title: string; message: string } | null>(null);
 
   const handleLogin = async () => {
     if (!identifier.trim() || !password.trim()) {
-      Alert.alert('Error', 'Please enter your username/email and password');
+      setErrorModal({ title: 'Error', message: 'Please enter your username/email and password' });
       return;
     }
     setLoading(true);
     const { error } = await login(identifier.trim(), password);
     setLoading(false);
-    if (error) Alert.alert('Login Failed', error);
-    else router.replace('/');
+    
+    if (error) {
+      console.log('[LoginScreen] Login error:', error);
+      setErrorModal({ title: 'Login Failed', message: error });
+    } else {
+      router.replace('/');
+    }
   };
 
   const iField = (f: string) => [
@@ -95,7 +103,7 @@ export default function LoginScreen() {
         />
       </View>
 
-      <Pressable style={styles.forgotRow}>
+      <Pressable style={styles.forgotRow} disabled>
         <Text style={styles.forgotText}>
           Forgot your <Text style={{ color: B.amber, fontWeight: '700' }}>password?</Text>
         </Text>
@@ -140,6 +148,22 @@ export default function LoginScreen() {
           {IS_WIDE ? <>{Form}{Brand}</> : <>{Brand}{Form}</>}
         </View>
       </ScrollView>
+
+      {/* Error Modal */}
+      <Modal
+        visible={!!errorModal}
+        onClose={() => setErrorModal(null)}
+        title={errorModal?.title || 'Error'}
+        scrollable={false}>
+        <View style={{ gap: 16 }}>
+          <Text style={styles.errorMessage}>{errorModal?.message}</Text>
+          <Pressable
+            onPress={() => setErrorModal(null)}
+            style={styles.errorBtn}>
+            <Text style={styles.errorBtnText}>OK</Text>
+          </Pressable>
+        </View>
+      </Modal>
     </KeyboardAvoidingView>
   );
 }
@@ -169,7 +193,6 @@ const styles = StyleSheet.create({
     backgroundColor: B.inputBg, borderRadius: 10, borderWidth: 1.5,
     paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: B.text,
   },
-  pwInput: { flex: 1, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: B.text },
 
   forgotRow: { alignSelf: 'flex-start', marginBottom: 24 },
   forgotText: { fontSize: 13, color: B.textMuted },
@@ -185,4 +208,14 @@ const styles = StyleSheet.create({
   brandPanel: { flex: 1, padding: 36, justifyContent: 'center', alignItems: 'flex-start', minHeight: 260 },
   brandTitle: { fontSize: 36, fontWeight: '900', color: B.white, lineHeight: 44, marginBottom: 14, letterSpacing: -0.5 },
   brandBody: { fontSize: 14, color: 'rgba(255,255,255,0.88)', lineHeight: 22 },
+
+  // Error modal
+  errorMessage: { fontSize: 14, color: B.text, lineHeight: 22, whiteSpace: 'pre-line' },
+  errorBtn: {
+    backgroundColor: B.amber,
+    borderRadius: BorderRadius.full,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  errorBtnText: { fontSize: 14, fontWeight: '700', color: B.white },
 });

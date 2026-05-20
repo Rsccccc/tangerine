@@ -1,15 +1,21 @@
-import React, { useEffect } from 'react';
+import { BorderRadius, Spacing } from '@/constants/theme';
+import React from 'react';
 import {
-  Modal as RNModal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
+    Pressable,
+    Modal as RNModal,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
 } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
-import { Colors, BorderRadius, Spacing } from '@/constants/theme';
+
+const C = {
+  card: '#ffffff',
+  text: '#2C2000',
+  textSecondary: '#7A6A40',
+  border: '#f0dc6e',
+};
 
 interface ModalProps {
   visible: boolean;
@@ -20,9 +26,6 @@ interface ModalProps {
 }
 
 export function Modal({ visible, onClose, title, children, scrollable = true }: ModalProps) {
-  const scheme = useColorScheme() ?? 'light';
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
   return (
     <RNModal visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(200)} style={styles.overlay}>
@@ -30,11 +33,11 @@ export function Modal({ visible, onClose, title, children, scrollable = true }: 
         <Animated.View
           entering={SlideInDown.duration(300)}
           exiting={SlideOutDown.duration(250)}
-          style={[styles.sheet, { backgroundColor: colors.card, shadowColor: colors.shadow }]}>
-          <View style={[styles.header, { borderBottomColor: colors.border }]}>
-            <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+          style={styles.sheet}>
+          <View style={styles.header}>
+            <Text style={styles.title}>{title}</Text>
             <Pressable onPress={onClose} style={styles.closeBtn}>
-              <Text style={[styles.closeText, { color: colors.textSecondary }]}>✕</Text>
+              <Text style={styles.closeText}>✕</Text>
             </Pressable>
           </View>
           {scrollable ? (
@@ -55,9 +58,11 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheet: {
+    backgroundColor: C.card,
     borderTopLeftRadius: BorderRadius.xl,
     borderTopRightRadius: BorderRadius.xl,
     maxHeight: '90%',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.15,
     shadowRadius: 12,
@@ -69,10 +74,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: Spacing.three,
     borderBottomWidth: 1,
+    borderBottomColor: C.border,
   },
   title: {
     fontSize: 18,
     fontWeight: '700',
+    color: C.text,
   },
   closeBtn: {
     padding: Spacing.one,
@@ -80,6 +87,7 @@ const styles = StyleSheet.create({
   closeText: {
     fontSize: 18,
     fontWeight: '600',
+    color: C.textSecondary,
   },
   content: {
     padding: Spacing.three,
